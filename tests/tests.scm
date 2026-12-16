@@ -420,7 +420,12 @@
 (test 42 'call/cc (call/cc (lambda (k) (k 42))))
 (test 7 apply + (list 3 4))
 (test 7 apply (lambda (a b) (+ a b)) (list 3 4))
-; (test 17 apply + 10 (list 3 4))
+(test 17 apply + 10 (list 3 4))
+(test 6 apply + 1 2 '(3))
+(test '(a b) apply list 'a 'b '())
+(test '((+ 1 2) x (a b)) apply list '(+ 1 2) '(x (a b)))
+(test '(a b c) apply (lambda (x . rest) (cons x rest)) 'a '(b c))
+(test 15 apply (let ((n 10)) (lambda (x y) (+ n x y))) 2 '(3))
 (test '() apply list '())
 
 (test '(b e h) map cadr '((a b) (d e) (g h)))

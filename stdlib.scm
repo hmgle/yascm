@@ -49,11 +49,13 @@
     (cons (proc (car items))
           (map proc (cdr items)))))
 
-(define (apply proc args)
-  (eval
-    (cons proc
-          (map (lambda (x) (list 'quote x))
-               args))))
+(define (apply proc . args)
+  ;; Only the last argument is spliced. Quote each value before eval.
+  (define (splice rest)
+    (if (null? (cdr rest))
+        (car rest)
+        (cons (car rest) (splice (cdr rest)))))
+  (eval (cons proc (map (lambda (x) (list 'quote x)) (splice args)))))
 
 (define (not x)
   (if x #f #t))
