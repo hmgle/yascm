@@ -171,11 +171,12 @@
        list2
        (cons (car list1) (append (cdr list1) list2))))
 
-(define (reverse items) 
-   (if (null? (cdr items)) 
-       items 
-       (append (reverse (cdr items)) 
-               (cons (car items) '()))))
+(define (reverse items)
+  (define (iter rest result)
+    (if (null? rest)
+        result
+        (iter (cdr rest) (cons (car rest) result))))
+  (iter items '()))
 
 (define (list-ref items n)
   (if (= n 0)

@@ -213,7 +213,12 @@
 (test '(a b c . d) append '(a b) '(c . d))
 (test 'a append '() 'a)
 
+(test '() reverse '())
+(test '(a) reverse '(a))
 (test '(c b a) reverse '(a b c))
+(let ((items (list 'a 'b 'c)))
+  (test '(a b c) reverse (reverse items))
+  (test '(a b c) 'reverse-input items))
 (test '((e (f)) d (b c) a) reverse '(a (b c) d (e (f))))
 
 (test 'c list-ref '(a b c d) 2)
