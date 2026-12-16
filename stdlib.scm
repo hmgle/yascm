@@ -166,10 +166,16 @@
         ((equal? item (car x)) x)
         (else (member item (cdr x)))))
 
-(define (append list1 list2)
-   (if (null? list1)
-       list2
-       (cons (car list1) (append (cdr list1) list2))))
+(define (append . lists)
+  (define (copy-prefix items tail)
+    (if (null? items)
+        tail
+        (cons (car items) (copy-prefix (cdr items) tail))))
+  (define (join rest)
+    (if (null? (cdr rest))
+        (car rest)
+        (copy-prefix (car rest) (join (cdr rest)))))
+  (if (null? lists) '() (join lists)))
 
 (define (reverse items)
   (define (iter rest result)
