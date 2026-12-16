@@ -429,8 +429,18 @@
 (test '() apply list '())
 
 (test '(b e h) map cadr '((a b) (d e) (g h)))
-;; not support multi-args map now
-;; (test '(5 7 9) map + '(1 2 3) '(4 5 6))
+(test '(5 7 9) map + '(1 2 3) '(4 5 6))
+(test '((a 1 x) (b 2 y)) map list '(a b) '(1 2) '(x y))
+(test '(9 18) map - '(10 20 30) '(1 2))
+(test '() map + '() '(1 2))
+(test '() map + '(1 2) '())
+(let ((seen '()))
+  (for-each (lambda (x y) (set! seen (cons (list x y) seen)))
+            '(a b) '(1 2 3))
+  (test '((b 2) (a 1)) 'for-each seen))
+(let ((count 0))
+  (for-each (lambda (x y) (set! count (+ count 1))) '(a) '())
+  (test 0 'for-each-empty count))
 ;; (test '#(0 1 4 9 16) 'for-each
 ;; 	(let ((v (make-vector 5)))
 ;; 		(for-each (lambda (i) (vector-set! v i (* i i)))

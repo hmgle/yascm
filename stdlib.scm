@@ -43,11 +43,22 @@
 (define (cdddar x) (cdr (cdr (cdr (car x)))))
 (define (cddddr x) (cdr (cdr (cdr (cdr x)))))
 
-(define (map proc items)
+;; Keep single-list traversal independent of apply, which uses it too.
+(define (map-one proc items)
   (if (null? items)
-    '()
-    (cons (proc (car items))
-          (map proc (cdr items)))))
+      '()
+      (cons (proc (car items))
+            (map-one proc (cdr items)))))
+
+(define (map proc . lists)
+  (define (walk rest)
+    (if (memq '() rest)
+        '()
+        (cons (apply proc (map-one car rest))
+              (walk (map-one cdr rest)))))
+  (if (null? (cdr lists))
+      (map-one proc (car lists))
+      (walk lists)))
 
 (define (apply proc . args)
   ;; Only the last argument is spliced. Quote each value before eval.
@@ -55,7 +66,7 @@
     (if (null? (cdr rest))
         (car rest)
         (cons (car rest) (splice (cdr rest)))))
-  (eval (cons proc (map (lambda (x) (list 'quote x)) (splice args)))))
+  (eval (cons proc (map-one (lambda (x) (list 'quote x)) (splice args)))))
 
 (define (not x)
   (if x #f #t))
@@ -135,10 +146,20 @@
         (length-iter (cdr a) (+ 1 count))))
   (length-iter items 0))
 
-(define (for-each f l)
-  (cond ((not (null? l))
-         (let ((unused (f (car l))))
-           (for-each f (cdr l))))))
+(define (for-each proc . lists)
+  (define (walk-one items)
+    (if (pair? items)
+        (begin
+          (proc (car items))
+          (walk-one (cdr items)))))
+  (define (walk rest)
+    (if (not (memq '() rest))
+        (begin
+          (apply proc (map-one car rest))
+          (walk (map-one cdr rest)))))
+  (if (null? (cdr lists))
+      (walk-one (car lists))
+      (walk lists)))
 
 (define (write x) (display x))
 
