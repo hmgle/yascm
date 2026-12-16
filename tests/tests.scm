@@ -186,6 +186,14 @@
 (test #f pair? '())
 ; (test #f pair? '#(a b)) ; no plan to support vectors
 
+(test #t list? '())
+(test #t list? '(a (b . c) d))
+(test #f list? 'a)
+(test #f list? '(a b . c))
+(let ((items (list 'a 'b 'c)))
+  (set-cdr! (cddr items) (cdr items))
+  (test #f 'cyclic-list (list? items)))
+
 (test '(a) cons 'a '())
 (test '((a) b c d) cons '(a) '(b c d))
 (test '("a" b c) cons "a" '(b c))
@@ -221,6 +229,11 @@
   (test '(a b c) 'reverse-input items))
 (test '((e (f)) d (b c) a) reverse '(a (b c) d (e (f))))
 
+(test '(c d) list-tail '(a b c d) 2)
+(test '() list-tail '(a b) 2)
+(let ((items (list 'a 'b)))
+  (test #t eq? items (list-tail items 0))
+  (test #t eq? (cdr items) (list-tail items 1)))
 (test 'c list-ref '(a b c d) 2)
 
 (test '(a b c) memq 'a '(a b c))

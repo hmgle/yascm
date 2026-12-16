@@ -178,10 +178,22 @@
         (iter (cdr rest) (cons (car rest) result))))
   (iter items '()))
 
-(define (list-ref items n)
+(define (list? items)
+  ;; Follow the cdr chain at two speeds to detect cycles.
+  (define (walk slow fast)
+    (cond ((not (pair? fast)) (null? fast))
+          ((not (pair? (cdr fast))) (null? (cdr fast)))
+          ((eq? (cdr slow) (cddr fast)) #f)
+          (else (walk (cdr slow) (cddr fast)))))
+  (walk items items))
+
+(define (list-tail items n)
   (if (= n 0)
-      (car items)
-      (list-ref (cdr items) (- n 1))))
+      items
+      (list-tail (cdr items) (- n 1))))
+
+(define (list-ref items n)
+  (car (list-tail items n)))
 
 ;;;; generic-assoc
 (define (generic-assoc cmp obj alst)
