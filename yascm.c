@@ -238,6 +238,8 @@ object *extend_env(object *vars, object *vals, object *base_env)
 		}
 		add_variable(newenv, vars->car, vals->car);
 	}
+	if (vars != Nil && vars->type == SYMBOL)
+		add_variable(newenv, vars, Nil);
 	return newenv;
 }
 
