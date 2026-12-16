@@ -342,9 +342,16 @@
 (test 4 gcd 0 4)
 (test 4 gcd -4 0)
 (test 4 gcd 32 -36)
-; (test 0 gcd)
+(test 0 gcd)
+(test 8 gcd -8)
+(test 6 gcd 0 -18 24 30)
 (test 288 lcm 32 -36)
-; (test 1 lcm)
+(test 1 lcm)
+(test 7 lcm -7)
+(test 0 lcm 0 0)
+(test 0 lcm 7 0 -3)
+(test 60 lcm -3 4 5)
+(test 4000000000 lcm 4000000000 4000000000)
 
 ;;;;From: fred@sce.carleton.ca (Fred J Kaudel)
 ;;; Modified by jaffer.
@@ -428,6 +435,8 @@
 (test 15 apply (let ((n 10)) (lambda (x y) (+ n x y))) 2 '(3))
 (test '() apply list '())
 
+(test 4 fold-left - 10 '(1 2 3))
+(test 'seed fold-left cons 'seed '())
 (test '(b e h) map cadr '((a b) (d e) (g h)))
 (test '(5 7 9) map + '(1 2 3) '(4 5 6))
 (test '((a 1 x) (b 2 y)) map list '(a b) '(1 2) '(x y))

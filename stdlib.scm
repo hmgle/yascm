@@ -122,12 +122,24 @@
        (- x)
        x))
 
-(define (gcd a b)
-   (if (= b 0)
-       (abs a)
-       (abs (gcd b (remainder a b)))))
+(define (fold-left proc initial items)
+  (if (null? items)
+      initial
+      (fold-left proc (proc initial (car items)) (cdr items))))
 
-(define (lcm a b) (quotient (abs (* a b)) (gcd a b)))
+(define (gcd . integers)
+  (define (euclid a b)
+    (if (zero? b)
+        (abs a)
+        (euclid b (remainder a b))))
+  (fold-left euclid 0 integers))
+
+(define (lcm . integers)
+  (define (combine a b)
+    (if (or (zero? a) (zero? b))
+        0
+        (abs (* (quotient a (gcd a b)) b))))
+  (fold-left combine 1 integers))
 
 (define (extremum-list compar-proc maxelem elemlist)
   (if (null? elemlist)
